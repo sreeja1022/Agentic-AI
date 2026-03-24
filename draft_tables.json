@@ -1,0 +1,110 @@
+#device_(device registry)
+{
+  "table": "devices",
+  "columns": [
+    {"name": "device_id", "type": "string", "pk": true},
+    {"name": "device_type", "type": "string"},
+    {"name": "model", "type": "string"},
+    {"name": "firmware_version", "type": "string"},
+    {"name": "status", "type": "string", "notes": "online|offline|degraded"},
+    {"name": "last_seen_at", "type": "timestamp"},
+    {"name": "created_at", "type": "timestamp"}
+  ]
+}
+#device_capabilities(what our device can execute)
+{
+  "table": "device_capabilities",
+  "columns": [
+    {"name": "id", "type": "string", "pk": true},
+    {"name": "device_id", "type": "string", "fk": "devices.device_id"},
+    {"name": "capability", "type": "string", "examples": ["TaskA", "TaskB", "CommonTask"]},
+    {"name": "created_at", "type": "timestamp"}
+  ]
+}
+
+#task_device_policy(here its about routing & allowing list policy)
+{
+  "table": "task_device_policy",
+  "columns": [
+    {"name": "policy_id", "type": "string", "pk": true},
+    {"name": "policy_name", "type": "string", "example": "task_device_rules_v1"},
+    {
+      "name": "policy_json",
+      "type": "json",
+      "example_value": {
+        "TaskA": ["DeviceA"],
+        "TaskB": ["DeviceB"],
+        "CommonTask": ["DeviceA", "DeviceB"]
+      }
+    },
+    {"name": "version", "type": "int"},
+    {"name": "updated_at", "type": "timestamp"}
+  ]
+}
+#work flow running (for the metrics)
+{
+  "table": "workflow_runs",
+  "columns": [
+    {"name": "run_id", "type": "string", "pk": true},
+    {"name": "event_type", "type": "string", "examples": ["EVENT_A", "EVENT_B"]},
+    {"name": "target_device", "type": "string", "fk": "devices.device_id"},
+    {"name": "status", "type": "string", "notes": "success|failed"},
+    {"name": "started_at", "type": "timestamp"},
+    {"name": "ended_at", "type": "timestamp"},
+    {"name": "duration_ms", "type": "int"},
+    {"name": "metrics_json", "type": "json", "notes": "copies metrics from state.metrics"}
+  ]
+}
+
+
+# steps in workflow which aligns with or wrapper(safe node)
+{
+  "table": "workflow_steps",
+  "columns": [
+    {"name": "id", "type": "string", "pk": true},
+    {"name": "run_id", "type": "string", "fk": "workflow_runs.run_id"},
+    {"name": "step_name", "type": "string", "examples": ["choose_device", "task_a", "task_b", "common_task"]},
+    {"name": "status", "type": "string", "notes": "success|failed"},
+    {"name": "error_message", "type": "string", "nullable": true},
+    {"name": "started_at", "type": "timestamp"},
+    {"name": "ended_at", "type": "timestamp"}
+  ]
+}
+
+#device will learn here from the outcomes
+{
+  "table": "device_learning",
+  "columns": [
+    {"name": "id", "type": "string", "pk": true},
+    {"name": "scope_type", "type": "string", "notes": "device|event|task"},
+    {"name": "scope_id", "type": "string", "examples": ["DeviceB", "EVENT_A", "TaskA"]},
+    {
+      "name": "learning_json",
+      "type": "json",
+      "example_value": {
+        "avoid_for": [{"task": "TaskA", "reason": "capability_mismatch", "count": 3}],
+        "last_failure": {"step": "task_a", "error": "Task A can run only on DeviceA"},
+        "updated_at": "2026-02-06T00:00:00Z"
+      }
+    },
+    {"name": "updated_at", "type": "timestamp"}
+  ]
+}
+
+#short term memory run time schema
+{
+  "event_type": "EVENT_A",
+  "target_device": "DeviceB",
+  "results": [],
+  "errors": [],
+  "metrics": {"start_time": 0, "end_time": 0, "duration_sec": 0},
+  "ltm": {
+    "device_profile": {},
+    "policy": {},
+    "learning": {}
+  }
+}
+
+
+hook_ltm_load(state)
+hook_ltm_persist(state)

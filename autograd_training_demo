@@ -1,0 +1,32 @@
+import torch
+
+# Step 1: Initialize a parameter (like a model weight)
+w = torch.tensor(1.0, requires_grad=True)
+
+# Step 2: input and target
+x = torch.tensor(3.0)
+target = torch.tensor(20.0)
+
+# Step 3: Forward pass (simple model)
+y_pred = w * x
+
+# Step 4: Loss calculation
+loss = (y_pred - target) ** 2
+
+print("Prediction:", y_pred.item())
+print("Loss:", loss.item())
+
+# Step 5: Backward pass
+loss.backward()
+
+print("Gradient of loss w.r.t w:", w.grad.item())
+
+# Step 6: Manual weight update (like optimizer.step)
+learning_rate = 0.01
+with torch.no_grad():
+    w -= learning_rate * w.grad
+
+# Step 7: Zero gradients
+w.grad.zero_()
+
+print("Updated weight:", w.item())

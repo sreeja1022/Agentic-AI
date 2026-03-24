@@ -1,0 +1,78 @@
+# ----------------------
+# Python
+# ----------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.py[cod]
+*.so
+
+# ----------------------
+# Virtual Environment
+# ----------------------
+.venv/
+venv/
+env/
+ENV/
+
+# ----------------------
+# VS Code
+# ----------------------
+.vscode/
+
+# ----------------------
+# Jupyter Notebook
+# ----------------------
+.ipynb_checkpoints/
+
+# ----------------------
+# Logs & temp files
+# ----------------------
+*.log
+*.tmp
+*.swp
+
+# ----------------------
+# OS files
+# ----------------------
+.DS_Store
+Thumbs.db
+
+# ----------------------
+# Database
+# ----------------------
+*.db
+*.sqlite3
+
+# ----------------------
+# Environment variables
+# ----------------------
+.env
+
+# ----------------------
+# ML / PyTorch
+# ----------------------
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# ----------------------
+# Data files (optional - if large datasets)
+# ----------------------
+data/
+datasets/
+
+# ----------------------
+# Cache / build
+# ----------------------
+build/
+dist/
+*.egg-info/
+
+# ----------------------
+# Driver attention project specific
+# ----------------------
+driver-attention-pytorch/runs/
+driver-attention-pytorch/checkpoints/
